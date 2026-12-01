@@ -242,7 +242,23 @@ try {
                       break;
 
                     case ENTRIES_FILTER_OPTIONS[1]:
-                      $io->info('Keyword filter coming soon...');
+                      $runKeywordFilterPrompt = TRUE;
+                      while ($runKeywordFilterPrompt) {
+                        $keyword = $io->ask('Enter keyword:');
+                        if (empty($keyword)) {
+                          $io->error('Enter a keyword to filter.');
+                        }
+                        else {
+                          $keyword = strtolower($keyword);
+                          $stmt = $db->prepare("SELECT * FROM entry WHERE LOWER(content) LIKE :content");
+                          $stmt->execute([
+                            ':content' => "%{$keyword}%",
+                          ]);
+                          $entries = $stmt->fetchAll();
+                          $isFiltered = TRUE;
+                          $runKeywordFilterPrompt = FALSE;
+                        }
+                      }
                       break;
                   }
                   break;
