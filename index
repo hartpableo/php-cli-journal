@@ -348,9 +348,9 @@ function showCreateEntry(SymfonyStyle $io, PDO $db): void {
 
   if (!empty($entryBody)) {
     $stmt = $db->prepare("
-                  INSERT INTO entry (content, created_at)
-                  VALUES (:content, :created_at)
-                ");
+      INSERT INTO entry (content, created_at)
+      VALUES (:content, :created_at)
+    ");
     $dtNow = new DateTimeImmutable(
       'now',
       new DateTimeZone('UTC')
@@ -369,6 +369,30 @@ function showCreateEntry(SymfonyStyle $io, PDO $db): void {
         convertToMyTimezone($dtNow)
       ));
       $io->text(trim(substr($entryBody, 0, 15)) . '...');
+
+      // Optional posting to the dev/null platform
+      $postToDevNull = $io->confirm('Also post to dev/null?');
+      if ($postToDevNull) {
+        $postToDevNullAction = TRUE;
+        while ($postToDevNullAction) {
+          exec(
+            sprintf(
+              'curl -fsSL https://dev-null.sh/commit | bash -s -- "%s"',
+              $entryBody
+            ),
+            $output,
+            $returnCode
+          );
+
+          if ($returnCode !== 0) {
+            $io->error('Something went wrong with saving your entry. Please try again!');
+          }
+          else {
+            $io->success($output);
+            $postToDevNullAction = FALSE;
+          }
+        }
+      }
     }
   }
 }
