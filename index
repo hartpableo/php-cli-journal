@@ -311,6 +311,7 @@ function entryText($default = ""): false|string {
 
   // Launch the editor and attach it to the terminal's TTY
   $process = new Process([$editor, $tmpFile]);
+  $process->setTimeout(null);
   $process->setTty(Process::isTtySupported());
   $process->mustRun();
 
